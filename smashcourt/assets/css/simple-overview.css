@@ -1,0 +1,139 @@
+/* =====================================================================
+   THEME 3 – "Simplified": Daylight colours, but the Overview is one big
+   court and each component is controlled where it sits on the court.
+   (markup: admin/_overview_simple.php · logic: renderSimple() in admin.js)
+   Loaded only when settings.ui_theme = 'simple' (html[data-ui="simple"]).
+   ===================================================================== */
+.simview {
+  grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+  grid-template-areas:
+    "court glance"
+    "court power"
+    "court alrt";
+  align-items: start;
+}
+.s-court { grid-area: court; display: flex; flex-direction: column; gap: 6px; align-self: stretch; container-type: inline-size; }
+.s-glance { grid-area: glance; }
+.s-power { grid-area: power; }
+.s-alrt { grid-area: alrt; }
+
+.s-title { margin: 0; font-size: 30px; line-height: 1.1; }
+.s-sub { margin: 6px 0 0; font-size: 12.5px; color: var(--text-2); }
+
+/* ---------- the court with its controls ---------- */
+.s-layout { flex: 1; display: grid; align-content: center; padding: 6px 0 10px; }
+.s-stage { position: relative; }
+.s-stage .court-stage { aspect-ratio: 400 / 280; margin: 0; }
+/* the pods label the devices, so the small text tags in the drawing are not needed */
+.s-stage .ct-tag, .s-stage .ct-temp { display: none; }
+
+.pod {
+  position: absolute; z-index: 2; width: 178px;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 10px; border-radius: 18px; background: #fff;
+  box-shadow: 0 12px 28px -14px rgba(16, 24, 20, .45), 0 0 0 1px rgba(20, 28, 22, .05);
+  transition: box-shadow .3s;
+}
+.pod.sensor { width: auto; max-width: 200px; padding: 8px 12px 8px 8px; }
+/* small pointer from the pod to its device */
+.pod::before {
+  content: ""; position: absolute; width: 12px; height: 12px; background: #fff; transform: rotate(45deg);
+  box-shadow: -1px -1px 0 rgba(20, 28, 22, .05);
+}
+.pod-head { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.pod-head > div { min-width: 0; flex: 1; }
+.pod-head b { display: block; font-size: 13px; font-weight: 700; line-height: 1.2; }
+.pod-head span:not(.pod-ic):not(.led-dot) { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pod-ic { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #f1f3f2; color: var(--text-2); transition: background .3s, color .3s; }
+.pod-ic svg { width: 15px; height: 15px; }
+.pod.is-on .pod-ic { background: var(--accent); color: var(--accent-ink); }
+.pod.is-warm .pod-ic { background: #fff3d6; color: #8a5a00; }
+.pod.is-alarm { box-shadow: 0 12px 28px -14px rgba(208, 59, 59, .6), 0 0 0 2px #f2a3a3; }
+.pod.is-alarm .pod-ic { background: #d03b3b; color: #fff; animation: sBlink .8s steps(2) infinite; }
+.pod-btn { align-self: stretch; justify-content: center; }
+
+/* where each pod sits (percent of the court drawing, viewBox 400 × 280) */
+.pod-light { left: 50%; top: 13.5%; transform: translateX(-50%); }        /* under the LED strip */
+.pod-light::before { left: calc(50% - 6px); top: -5px; }
+.pod-fan { right: 1%; top: 47%; }                                         /* under the fan */
+.pod-fan::before { right: 34px; top: -5px; }
+.pod-pir { left: 1%; top: 20%; }                                          /* above the PIR */
+.pod-pir::before { left: 32px; bottom: -5px; }
+.pod-dht { left: 1%; top: 60%; }                                          /* under the DHT22 */
+.pod-dht::before { left: 32px; top: -5px; }
+.pod-buz { right: 1%; top: 1%; }                                          /* top-right alarm corner */
+.pod-buz::before { right: 26px; bottom: -5px; }
+.s-stage .ct-alarm circle, .s-stage .ct-alarm path { display: none; }   /* the buzzer pod shows the alarm */
+
+/* ---------- AUTO | ON | OFF slider ---------- */
+.seg.tri {
+  position: relative; isolation: isolate;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: row;
+  padding: 3px; border: 0; border-radius: 999px; background: #eef0ef;
+}
+.seg.tri::before {
+  content: ""; position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 3px;
+  width: calc((100% - 6px) / 3); border-radius: 999px;
+  background: var(--accent); box-shadow: 0 1px 3px rgba(16, 24, 20, .22);
+  transition: transform .3s cubic-bezier(.3, .7, .25, 1), background .25s, opacity .2s;
+}
+.seg.tri:has([data-mode="ON"][aria-pressed="true"])::before { transform: translateX(100%); background: var(--forest); }
+.seg.tri:has([data-mode="OFF"][aria-pressed="true"])::before { transform: translateX(200%); background: #1c1e1d; }
+.seg.tri:not(:has([aria-pressed="true"]))::before { opacity: 0; }
+.seg.tri button,
+.seg.tri button[aria-pressed="true"],
+.seg.tri button[aria-pressed="true"][data-mode="ON"],
+.seg.tri button[aria-pressed="true"][data-mode="OFF"] {
+  background: transparent; box-shadow: none;
+  padding: 6px 0; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; color: var(--muted);
+}
+.seg.tri button:hover { color: var(--text); }
+.seg.tri button[aria-pressed="true"] { color: var(--accent-ink); cursor: default; }
+.seg.tri button[aria-pressed="true"][data-mode="ON"] { color: #d4f77a; }
+.seg.tri button[aria-pressed="true"][data-mode="OFF"] { color: #fff; }
+.seg.tri button:focus-visible { outline: 2px solid var(--forest); outline-offset: 1px; }
+
+/* ---------- activity bars (like the reference "Activity") ---------- */
+.s-activity { margin-top: auto; }
+.act-title { margin: 4px 0 10px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+.act-bars { display: flex; gap: 8px; }
+.act { min-width: 0; }
+.act i { display: block; height: 6px; border-radius: 4px; }
+.act span { display: block; margin-top: 6px; font-size: 12px; color: var(--text-2); white-space: nowrap; }
+.led-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #c9cec9; }
+.led-dot.on { background: #3f8a12; box-shadow: 0 0 0 5px rgba(63, 138, 18, .18); animation: pulse 2s infinite; }
+
+/* ---------- at a glance ---------- */
+.s-glance-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+.s-glance .ring-wrap { width: 132px; height: 132px; }
+.s-glance .ring-center b { font-family: var(--f-body); font-size: 32px; font-weight: 700; letter-spacing: -.03em; }
+.ring-chip { background: #fff !important; color: var(--text) !important; font-size: 11.5px !important; }
+.ring-chip svg { width: 13px; height: 13px; }
+.s-kv { margin: 0; display: grid; gap: 7px; }
+.s-kv div { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 7px; border-bottom: 1px solid rgba(20, 28, 22, .09); }
+.s-kv div:last-child { border-bottom: 0; padding-bottom: 0; }
+.s-kv dt { font-size: 12px; color: var(--text-2); }
+.s-kv dd { margin: 0; font-size: 12.5px; font-weight: 700; text-align: right; }
+
+.s-power .chart { height: 200px; }
+.s-power .chip { background: #fff; color: #141716; }
+.s-alrt .alerts { max-height: 300px; overflow: auto; }
+
+@keyframes sBlink { 50% { opacity: .45; } }
+
+/* ---------- narrower screens ---------- */
+@media (max-width: 1100px) {
+  .simview { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "court court" "glance power" "alrt alrt"; }
+}
+@media (max-width: 760px) {
+  .simview { grid-template-columns: minmax(0, 1fr); grid-template-areas: "court" "glance" "alrt" "power"; }
+  .s-title { font-size: 24px; }
+}
+/* small court card: pods leave the drawing and line up underneath it, in the same places */
+@container (max-width: 620px) {
+  .s-stage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .s-stage .court-stage { grid-column: 1 / -1; }
+  .pod, .pod.sensor { position: static; transform: none; width: auto; max-width: none; background: #f6f7f6; box-shadow: none; }
+  .pod::before { display: none; }
+  .pod-light { order: 1; } .pod-fan { order: 2; } .pod-pir { order: 3; } .pod-dht { order: 4; } .pod-buz { order: 5; grid-column: 1 / -1; }
+}

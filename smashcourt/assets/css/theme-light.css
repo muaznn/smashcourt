@@ -1,0 +1,206 @@
+/* =====================================================================
+   THEME 2 – "Daylight": light smart-home look (white cards on soft grey,
+   lime feature cards, deep-forest data cards, black pill navigation).
+   Selected in Settings → Appearance; stored in settings.ui_theme.
+   Only colours and surfaces change – layout and features are identical.
+   Loaded after app.css; every rule is scoped to html[data-theme="light"].
+   ===================================================================== */
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #e9ebec;
+  --bg-2: #f4f5f5;
+  --ink-rgb: 20, 28, 22;
+  --glass: rgba(20, 28, 22, 0.035);
+  --glass-2: rgba(20, 28, 22, 0.055);
+  --glass-3: rgba(20, 28, 22, 0.09);
+  --line: rgba(20, 28, 22, 0.08);
+  --line-2: rgba(20, 28, 22, 0.14);
+  --hair: rgba(20, 28, 22, 0.07);
+  --inset: #eef0ef;
+
+  --text: #141716;
+  --text-2: #5b615d;
+  --muted: #868c88;
+
+  --accent: #c8f26b;          /* toggle / button lime */
+  --accent-2: #b4e352;
+  --accent-ink: #10200f;
+  --accent-soft: #e5fab0;
+  --accent-text: #2d6a0f;
+
+  --lime-card: #dcf88d;       /* like the "Your home under control" card */
+  --forest: #0e3b16;          /* like the "Power usage" card */
+
+  /* chart series – validated on a white surface */
+  --s-temp: #eb6834;
+  --s-hum: #2a78d6;
+  --s-power: #3f8a12;
+  --good-text: #0a7a0a;
+  --critical-text: #c22f2f;
+
+  --solid-bg: #1c1e1d;
+  --solid-text: #ffffff;
+  --popover: rgba(255, 255, 255, 0.98);
+  --popover-glass: rgba(255, 255, 255, 0.9);
+  --surface-solid: #ffffff;
+  --nav-active-bg: #1c1e1d;
+  --nav-active-text: #ffffff;
+  --shadow: 0 1px 2px rgba(16, 24, 20, 0.04), 0 14px 34px -20px rgba(16, 24, 20, 0.22);
+  --bg-art: linear-gradient(180deg, #eef0f1 0%, #e6e8e9 100%);
+
+  /* gauge, ring, court illustration */
+  --g1: #3f8a12; --g2: #0e3b16; --g3: #eb6834;
+  --knob: #0e3b16;
+  --track: rgba(20, 28, 22, 0.08);
+  --ring-main: #0e3b16;
+  --ring-glow: none;
+  --ct-wall1: #f4f5f4; --ct-wall2: #e7eae8; --ct-side: #dfe3e0;
+  --ct-floor1: #3f9d6c; --ct-floor2: #2b7a52;
+  --ct-box: #ffffff; --ct-blade: #9aa39c; --ct-hub: #1c1e1d; --ct-strip-off: #c9cec9;
+
+  --f-display: "Manrope", "Segoe UI", system-ui, sans-serif;
+}
+
+[data-theme="light"] .display { text-transform: none; font-weight: 700; letter-spacing: -0.025em; }
+[data-theme="light"] .card-title { font-family: var(--f-body); text-transform: none; letter-spacing: -0.01em; font-size: 16px; font-weight: 700; color: var(--text); }
+[data-theme="light"] .brand-name { letter-spacing: 0.02em; }
+[data-theme="light"] .glass {
+  background: #ffffff;
+  border-color: rgba(20, 28, 22, 0.05);
+  box-shadow: var(--shadow);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+[data-theme="light"] .topbar.glass { background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
+[data-theme="light"] .nav { background: #eef0ef; padding: 4px; border-radius: 999px; }
+[data-theme="light"] .nav a:hover { background: rgba(20, 28, 22, 0.06); }
+[data-theme="light"] .hero-card { background: #ffffff; }
+[data-theme="light"] .icon-btn, [data-theme="light"] .link-pill { background: #f1f3f2; border-color: transparent; }
+[data-theme="light"] .chip { background: #f1f3f2; border-color: transparent; color: var(--text-2); }
+[data-theme="light"] .chip.accent, [data-theme="light"] .badge.accent { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+[data-theme="light"] .btn { background: #f1f3f2; border-color: transparent; }
+[data-theme="light"] .btn:hover { background: #e7eae8; }
+[data-theme="light"] .btn.primary { background: var(--accent); box-shadow: none; }
+[data-theme="light"] .btn.primary:hover { background: #bde85a; }
+[data-theme="light"] .btn.danger { background: #fde8e8; color: #b42727; border-color: transparent; }
+[data-theme="light"] .badge.good { background: #e3f6e3; }
+[data-theme="light"] .badge.warning { background: #fff3d6; color: #8a5a00; }
+[data-theme="light"] .badge.serious { background: #fdebe3; color: #b4501f; }
+[data-theme="light"] .badge.critical { background: #fde8e8; }
+[data-theme="light"] .alert { background: #f6f7f6; border-color: transparent; }
+[data-theme="light"] .alert.critical { background: #fff1f1; border-color: #f6caca; }
+[data-theme="light"] .alert.warning .ai, [data-theme="light"] .ev-type.warning .ei { color: #8a5a00; background: #fff3d6; }
+[data-theme="light"] .details .ic.on, [data-theme="light"] .ev-type.good .ei { background: var(--accent); color: var(--accent-ink); }
+[data-theme="light"] .seg { background: #eef0ef; border-color: transparent; }
+[data-theme="light"] .seg button[aria-pressed="true"] { box-shadow: none; }
+[data-theme="light"] .switch .tr { background: #e1e5e2; }
+[data-theme="light"] .switch .tr::after { background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
+[data-theme="light"] .switch input:checked + .tr::after { background: #ffffff; }
+[data-theme="light"] .input { background: #f4f5f4; border-color: transparent; }
+[data-theme="light"] .input:focus { background: #ffffff; border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(200, 242, 107, 0.35); }
+[data-theme="light"] .code { background: #f4f5f4; color: #1d4d0b; border-color: transparent; }
+[data-theme="light"] .day, [data-theme="light"] .slot { background: #f4f5f4; border-color: transparent; }
+[data-theme="light"] .slot.free:hover { background: #eefbd0; border-color: var(--accent-2); }
+[data-theme="light"] .slot.booked { background: #f8f9f8; }
+[data-theme="light"] .slot.live { background: var(--accent-soft); border-color: var(--accent-2); }
+[data-theme="light"] .slot.selected, [data-theme="light"] .day[aria-pressed="true"] { background: var(--accent); }
+[data-theme="light"] .filters button, [data-theme="light"] .range { background: #f1f3f2; border-color: transparent; }
+[data-theme="light"] .range button[aria-pressed="true"] { background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+[data-theme="light"] .stat .k, [data-theme="light"] .ctrl-label, [data-theme="light"] .field label { color: var(--text-2); }
+[data-theme="light"] .pub-stats > div { background: #f4f5f4; border-color: transparent; }
+[data-theme="light"] .pub-picked { background: var(--accent-soft); border-color: transparent; }
+[data-theme="light"] .pub-picked > svg { color: var(--accent-text); }
+[data-theme="light"] .code-big { background: var(--accent-soft); color: #1d4d0b; border-color: var(--accent-2); }
+[data-theme="light"] .done-ic { box-shadow: none; }
+[data-theme="light"] .tip, [data-theme="light"] .toast, [data-theme="light"] .modal { border-color: rgba(20, 28, 22, 0.08); box-shadow: 0 18px 40px -14px rgba(16, 24, 20, 0.3); }
+[data-theme="light"] .tabbar { border-color: rgba(20, 28, 22, 0.06); box-shadow: 0 14px 34px -14px rgba(16, 24, 20, 0.3); }
+[data-theme="light"] .tabbar a[aria-current="page"] { background: var(--nav-active-bg); color: var(--nav-active-text); }
+[data-theme="light"] .link-pill .src { background: var(--accent); color: var(--accent-ink); }
+
+/* tone: deep forest card (like "Power usage") – re-declares dark tokens locally */
+[data-theme="light"] .tone-dark {
+  background: radial-gradient(120% 90% at 85% 0%, #17501f 0%, var(--forest) 55%) !important;
+  border-color: transparent;
+  color: var(--text);
+  --ink-rgb: 255, 255, 255;
+  --text: #f1f6ee; --text-2: #b9cdb5; --muted: #86a083;
+  --line: rgba(255, 255, 255, 0.12); --line-2: rgba(255, 255, 255, 0.2); --hair: rgba(255, 255, 255, 0.1);
+  --glass: rgba(255, 255, 255, 0.06); --glass-2: rgba(255, 255, 255, 0.1); --glass-3: rgba(255, 255, 255, 0.16);
+  --inset: rgba(0, 0, 0, 0.22);
+  --accent-text: #d4f77a; --accent-soft: rgba(200, 242, 107, 0.16);
+  --s-power: #c8f26b;
+  --surface-solid: #0e3b16;
+  --track: rgba(255, 255, 255, 0.12);
+}
+[data-theme="light"] .tone-dark .chip, [data-theme="light"] .tone-dark .btn { background: rgba(255, 255, 255, 0.1); color: var(--text); }
+[data-theme="light"] .tone-dark .code { background: rgba(0, 0, 0, 0.22); color: #d4f77a; }
+[data-theme="light"] .tone-dark .chip.accent { background: var(--accent); color: var(--accent-ink); }
+[data-theme="light"] .tone-dark .flow-source { background: rgba(255, 255, 255, 0.08); }
+
+/* tone: lime feature card (like "Your home under control") */
+[data-theme="light"] .tone-lime {
+  background: var(--lime-card) !important;
+  border-color: transparent;
+  color: var(--text);
+  --ink-rgb: 16, 40, 14;
+  --text: #10200f; --text-2: #3d5a2f; --muted: #5f7a4f;
+  --line: rgba(16, 40, 14, 0.12); --hair: rgba(16, 40, 14, 0.1);
+  --glass-2: rgba(255, 255, 255, 0.6);
+  --accent-text: #1d4d0b; --accent-soft: rgba(255, 255, 255, 0.7);
+  --track: rgba(16, 40, 14, 0.12);
+}
+[data-theme="light"] .tone-lime .badge, [data-theme="light"] .tone-lime .chip { background: #ffffff; }
+[data-theme="light"] .tone-lime .how li > svg, [data-theme="light"] .how li > svg { background: #ffffff; color: var(--accent-text); }
+
+/* =====================================================================
+   Theme picker (Settings → Appearance) – shown in both themes
+   ===================================================================== */
+.theme-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.theme-opt { position: relative; text-align: left; cursor: pointer; padding: 10px; border-radius: 18px; background: var(--glass); border: 2px solid transparent; transition: border-color .2s; }
+.theme-opt:hover { border-color: var(--line-2); }
+.theme-opt[aria-pressed="true"] { border-color: var(--accent-2); }
+.theme-opt .tp-name { display: flex; align-items: center; gap: 8px; margin: 10px 4px 2px; font-weight: 800; font-size: 13.5px; }
+.theme-opt .tp-sub { display: block; margin: 0 4px 4px; font-size: 12px; color: var(--text-2); }
+.theme-opt .tp-check { margin-left: auto; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); visibility: hidden; }
+.theme-opt[aria-pressed="true"] .tp-check { visibility: visible; }
+.theme-opt .tp-check svg { width: 13px; height: 13px; }
+.tp-prev { height: 92px; border-radius: 12px; padding: 9px; display: grid; grid-template-columns: 1.4fr 1fr; grid-template-rows: 14px 1fr 1fr; gap: 6px; overflow: hidden; }
+.tp-prev i { display: block; border-radius: 6px; }
+.tp-prev i:first-child { grid-column: 1 / -1; border-radius: 999px; }
+.tp-dark { background: #0b1011; }
+.tp-dark i { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); }
+.tp-dark i:nth-child(2) { background: linear-gradient(90deg, rgba(200, 240, 90, 0.5), rgba(255, 255, 255, 0.06)); }
+.tp-dark i:nth-child(3) { grid-row: span 2; background: radial-gradient(circle at 50% 40%, rgba(31, 111, 84, 0.8), rgba(255, 255, 255, 0.05)); }
+.tp-light { background: #e9ebec; }
+.tp-light i { background: #ffffff; }
+.tp-light i:first-child { box-shadow: inset 34px 0 0 #1c1e1d; }
+.tp-light i:nth-child(2) { background: #dcf88d; }
+.tp-light i:nth-child(3) { grid-row: span 2; background: #ffffff; }
+.tp-light i:nth-child(4) { background: #0e3b16; }
+@media (max-width: 760px) { .theme-pick { gap: 8px; } .tp-prev { height: 70px; } }
+
+[data-theme="light"] { --ct-strip-on: #eaff8f; }
+[data-theme="light"] .court-stage { filter: drop-shadow(0 18px 24px rgba(16, 24, 20, 0.12)); }
+
+/* sentence-case labels and dark pill buttons, as in the reference */
+[data-theme="light"] .btn.light { background: var(--solid-bg); color: var(--solid-text); }
+[data-theme="light"] .btn.light:hover { background: #2a2d2b; }
+[data-theme="light"] .nav a, [data-theme="light"] .tabbar a { text-transform: none; letter-spacing: 0; font-size: 13.5px; font-weight: 600; }
+[data-theme="light"] .tabbar a { font-size: 10px; }
+[data-theme="light"] .cap, [data-theme="light"] .ctrl-label, [data-theme="light"] .stat .k, [data-theme="light"] .field label, [data-theme="light"] .flow-source .lbl span, [data-theme="light"] .day .dw, [data-theme="light"] .slot .ss, [data-theme="light"] .pub-stats span:last-child { text-transform: none; letter-spacing: 0; }
+[data-theme="light"] .cap { font-size: 12px; font-weight: 600; }
+[data-theme="light"] .ctrl-label, [data-theme="light"] .stat .k, [data-theme="light"] .field label { font-size: 12.5px; font-weight: 700; }
+[data-theme="light"] .seg button { letter-spacing: 0.02em; }
+.tp-simple { background: #e9ebec; grid-template-columns: 1.6fr 1fr; grid-template-rows: 14px 1fr 1fr; }
+.tp-simple i { background: #ffffff; }
+.tp-simple i:first-child { box-shadow: inset 34px 0 0 #1c1e1d; }
+.tp-simple i:nth-child(2) { grid-row: span 2; background: radial-gradient(ellipse 60% 38% at 50% 58%, #3f9d6c 98%, transparent 100%), #ffffff; }
+.tp-simple i:nth-child(3) { background: #dcf88d; }
+.tp-simple i:nth-child(4) { background: #0e3b16; }
+@media (min-width: 761px) { .theme-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tp-court { background: #f5f0e6; }
+.tp-court i { background: #fffdf8; }
+.tp-court i:first-child { box-shadow: inset 34px 0 0 #1e3b2f; }
+.tp-court i:nth-child(2) { background: radial-gradient(ellipse 62% 40% at 50% 55%, #2f6a4f 98%, transparent 100%), #fffdf8; }
+.tp-court i:nth-child(3) { grid-row: span 2; background: #1e3b2f; }
+.tp-court i:nth-child(4) { background: #c8b48a; }
+@media (min-width: 1100px) { .theme-pick { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

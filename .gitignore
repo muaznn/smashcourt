@@ -1,0 +1,8 @@
+# private
+secrets.h
+.claude/
+
+# course material and submissions
+*.pdf
+*.docx
+~$*

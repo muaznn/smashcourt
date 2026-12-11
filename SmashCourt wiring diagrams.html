@@ -1,0 +1,814 @@
+<title>SmashCourt Wiring Diagrams</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: single reading column; each figure is a wide schematic sheet with its own horizontal scroll, followed by the pin table it implies. */
+:root {
+  --bg: #f4f6f4; --sheet: #ffffff; --fg: #1b221e; --muted: #5a665f; --line: #d3dbd5; --accent: #1d7048;
+  --v5: #d42a2a; --v12: #d9700b; --sw12: #8b3fd1; --gnd: #3b423e;
+  --s-esp: #2563eb; --s-pir: #b5179e; --s-dht: #15803d; --s-rly: #a16207; --s-acs: #0e7490;
+  --warn-bg: #fff4e0; --warn-fg: #7a4300;
+  --f-head: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", Consolas, ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121614; --sheet: #1a201d; --fg: #e3e9e5; --muted: #9aa8a0; --line: #2f3833; --accent: #4fc28a;
+  --v5: #ff5c5c; --v12: #ffa23d; --sw12: #c18bff; --gnd: #b4bdb8;
+  --s-esp: #6ea0ff; --s-pir: #f06acb; --s-dht: #4ccf7a; --s-rly: #e0ad3a; --s-acs: #3cc7e0;
+  --warn-bg: #3a2a10; --warn-fg: #ffd08a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121614; --sheet: #1a201d; --fg: #e3e9e5; --muted: #9aa8a0; --line: #2f3833; --accent: #4fc28a;
+  --v5: #ff5c5c; --v12: #ffa23d; --sw12: #c18bff; --gnd: #b4bdb8;
+  --s-esp: #6ea0ff; --s-pir: #f06acb; --s-dht: #4ccf7a; --s-rly: #e0ad3a; --s-acs: #3cc7e0;
+  --warn-bg: #3a2a10; --warn-fg: #ffd08a; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--f-body); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 40px; }
+header { display: flex; flex-direction: column; gap: 8px; }
+.eyebrow { font: 600 12px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 700 clamp(28px, 4vw, 40px)/1.1 var(--f-head); margin: 0; text-wrap: balance; }
+h2 { font: 700 22px/1.2 var(--f-head); margin: 0; text-wrap: balance; }
+h3 { font: 600 16px/1.3 var(--f-head); margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 14px; }
+figure { margin: 0; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.scroll { overflow-x: auto; }
+figure svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--fg); }
+figcaption { padding: 12px 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+figcaption b { color: var(--fg); font-family: var(--f-mono); font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font: 12.5px/1.4 var(--f-mono); color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 22px; height: 0; border-top: 3px solid; }
+.warn { background: var(--warn-bg); color: var(--warn-fg); border-radius: 6px; padding: 10px 14px; font-weight: 500; max-width: none; }
+.tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.tbl { min-width: 0; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 11px/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+td code, .mono { font-family: var(--f-mono); font-size: 13px; }
+ol, ul { margin: 0; padding-left: 20px; max-width: 72ch; display: flex; flex-direction: column; gap: 4px; }
+
+/* SVG classes (themed through tokens) */
+.box { fill: var(--sheet); stroke: currentColor; stroke-width: 1.5; }
+.board { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+.zone { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.t { fill: currentColor; font: 13px var(--f-body); }
+.tb { fill: currentColor; font: 600 14px var(--f-head); }
+.tm { fill: currentColor; font: 12px var(--f-mono); }
+.ts { fill: var(--muted); font: 11.5px var(--f-body); }
+.tz { fill: var(--muted); font: 600 11px var(--f-mono); letter-spacing: .1em; }
+.pinsq { fill: var(--sheet); stroke: currentColor; stroke-width: 1.2; }
+.w { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.w5 { stroke: var(--v5); } .wg { stroke: var(--gnd); } .w12 { stroke: var(--v12); } .wsw { stroke: var(--sw12); }
+.we { stroke: var(--s-esp); } .wp { stroke: var(--s-pir); } .wd { stroke: var(--s-dht); } .wr { stroke: var(--s-rly); } .wa { stroke: var(--s-acs); }
+.rail5 { stroke: var(--v5); stroke-width: 6; opacity: .85; } .railg { stroke: var(--gnd); stroke-width: 6; opacity: .85; }
+.dot5 { fill: var(--v5); } .dotg { fill: var(--gnd); } .dot12 { fill: var(--v12); }
+.fl { fill: none; stroke: currentColor; stroke-width: 1.6; }
+.dash { stroke-dasharray: 4 4; opacity: .55; }
+.c5 { fill: var(--v5); } .cg { fill: var(--gnd); } .c12 { fill: var(--v12); } .csw { fill: var(--sw12); }
+.ce { fill: var(--s-esp); } .cp { fill: var(--s-pir); } .cd { fill: var(--s-dht); } .cr { fill: var(--s-rly); } .ca { fill: var(--s-acs); }
+.acc { fill: var(--accent); }
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">ITT569 · Group 1 · CDCS2666B · Hardware</span>
+  <h1>SmashCourt Wiring Diagrams</h1>
+  <p class="lede">Every wire for the Smart Badminton Court Lighting &amp; Ventilation Monitoring System: Maker UNO, ESP-01, PIR, DHT22, ACS712-5A, a 2-channel relay, a 12&nbsp;V LED strip and a 12&nbsp;V fan. Fig 2 is the physical breadboard build. Figs 3–5 are schematics that group pins by module. Figs 6–7 show where each part goes in the model hall.</p>
+  <div class="legend" aria-label="Wire colour legend">
+    <span><i style="border-color:var(--v5)"></i>5V</span>
+    <span><i style="border-color:var(--gnd)"></i>GND / 12V−</span>
+    <span><i style="border-color:var(--v12)"></i>12V+ (always live)</span>
+    <span><i style="border-color:var(--sw12)"></i>12V+ switched by relay</span>
+    <span><i style="border-color:var(--s-esp)"></i>ESP-01 serial</span>
+    <span><i style="border-color:var(--s-pir)"></i>PIR</span>
+    <span><i style="border-color:var(--s-dht)"></i>DHT22</span>
+    <span><i style="border-color:var(--s-rly)"></i>Relay IN</span>
+    <span><i style="border-color:var(--s-acs)"></i>ACS712 OUT</span>
+  </div>
+</header>
+
+<!-- FIG 1 -->
+<section>
+  <h2>Fig 1 · System overview</h2>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 360" role="img" aria-label="Block diagram: PIR and DHT22 feed the Maker UNO, which talks to the ESP-01 and laptop over Wi-Fi and drives a relay module; the relay and ACS712 sit on the boundary between the 5V logic side and the 12V side that powers the LED strip and fan.">
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+      </defs>
+      <rect class="zone" x="20" y="20" width="570" height="255" rx="10"/>
+      <rect class="zone" x="610" y="20" width="370" height="255" rx="10"/>
+      <text class="tz" x="36" y="40">5V LOGIC SIDE · POWERED BY UNO USB</text>
+      <text class="tz" x="626" y="40">12V POWER SIDE · 12V 2A ADAPTER</text>
+
+      <rect class="box" x="50" y="60" width="130" height="44" rx="6"/><text class="tb" x="115" y="87" text-anchor="middle">PIR HC-SR501</text>
+      <rect class="box" x="50" y="130" width="130" height="44" rx="6"/><text class="tb" x="115" y="157" text-anchor="middle">DHT22</text>
+      <rect class="board" x="250" y="56" width="150" height="118" rx="8"/>
+      <text class="tb" x="325" y="100" text-anchor="middle">Maker UNO</text>
+      <text class="ts" x="325" y="120" text-anchor="middle">onboard buzzer D8</text>
+      <text class="ts" x="325" y="136" text-anchor="middle">USB 5V from charger</text>
+
+      <rect class="box" x="490" y="60" width="200" height="52" rx="6"/>
+      <text class="tb" x="590" y="83" text-anchor="middle">2-ch relay module</text>
+      <text class="ts" x="590" y="101" text-anchor="middle">coil 5V | contacts 12V</text>
+      <rect class="box" x="490" y="200" width="200" height="52" rx="6"/>
+      <text class="tb" x="590" y="223" text-anchor="middle">ACS712 5A</text>
+      <text class="ts" x="590" y="241" text-anchor="middle">signal 5V | IP+/IP− 12V</text>
+
+      <rect class="box" x="250" y="205" width="150" height="46" rx="6"/><text class="tb" x="325" y="233" text-anchor="middle">ESP-01 + adapter</text>
+
+      <rect class="box" x="760" y="60" width="190" height="44" rx="6"/><text class="tb" x="855" y="87" text-anchor="middle">12V LED strip (light)</text>
+      <rect class="box" x="760" y="130" width="190" height="44" rx="6"/><text class="tb" x="855" y="157" text-anchor="middle">12V DC fan</text>
+      <rect class="box" x="760" y="200" width="190" height="52" rx="6"/><text class="tb" x="855" y="223" text-anchor="middle">12V 2A adapter</text>
+      <text class="ts" x="855" y="241" text-anchor="middle">DC barrel jack</text>
+
+      <rect class="box" x="250" y="300" width="150" height="46" rx="6"/><text class="tb" x="325" y="328" text-anchor="middle">Laptop · XAMPP</text>
+      <text class="ts" x="420" y="320">Apache + PHP sync.php + MySQL</text>
+      <text class="ts" x="420" y="336">admin dashboard &amp; booking page</text>
+
+      <g class="fl">
+        <line x1="180" y1="82" x2="248" y2="82" marker-end="url(#a1)"/>
+        <line x1="180" y1="152" x2="248" y2="152" marker-end="url(#a1)"/>
+        <line x1="400" y1="86" x2="488" y2="86" marker-end="url(#a1)"/>
+        <path d="M490,226 H450 V150 H402" marker-end="url(#a1)"/>
+        <line x1="325" y1="176" x2="325" y2="203" marker-start="url(#a1)" marker-end="url(#a1)"/>
+        <line x1="325" y1="253" x2="325" y2="298" marker-start="url(#a1)" marker-end="url(#a1)" stroke-dasharray="5 4"/>
+      </g>
+      <text class="tm" x="214" y="76" text-anchor="middle">D4</text>
+      <text class="tm" x="214" y="146" text-anchor="middle">D5</text>
+      <text class="tm" x="444" y="80" text-anchor="middle">D6 · D7</text>
+      <text class="tm" x="430" y="196" text-anchor="middle">A0</text>
+      <text class="tm" x="335" y="194">D2/D3</text>
+      <text class="tm" x="335" y="282">Wi-Fi · HTTP</text>
+
+      <g class="w">
+        <line class="wsw" x1="690" y1="80" x2="758" y2="80"/>
+        <path class="wsw" d="M690,100 H725 V152 H758"/>
+        <line class="w12" x1="760" y1="226" x2="690" y2="226"/>
+        <line class="w12" x1="620" y1="200" x2="620" y2="112"/>
+        <path class="w12" d="M800,200 V184 H670 V112"/>
+      </g>
+      <text class="tm" x="626" y="160">IP− → COM1</text>
+      <text class="tm" x="704" y="196">12V+ → COM2</text>
+      <text class="tm" x="724" y="219" text-anchor="middle">12V+</text>
+    </svg>
+    </div>
+    <figcaption>The relay module and the ACS712 are the only parts that sit across both sides. Their 5V pins go to the UNO, and their screw terminals carry 12&nbsp;V. Only the <b>light</b> current flows through the ACS712. The fan takes 12V+ straight to relay 2. Both loads return to the adapter's <b>−</b> terminal (Fig 4).</figcaption>
+  </figure>
+  <p class="warn">Never connect a 12V wire to a Maker UNO pin. The two sides don't share a ground unless you add the buck converter in Fig 4.</p>
+</section>
+
+<!-- FIG 2 · BREADBOARD BUILD -->
+<style>
+:root { --bb:#ecebe5; --hole:#9aa29d; --chan:#dcdbd3; --pcb:#d6e6f5; --pcbk:#2c4a6b; --dome:#fbfbf8; --cube:#2f6fcf; --oncube:#ffffff; --term:#2f9e63; --hdr:#262a28; --knob:#e7a33b; --wago:#e6e6e1; --wagol:#ec8a12; --strip:#f3eee2; --chip:#e9b730; --floor:#efe9dc; --wall:#b7ae9b; --court:#4d8e69; --cline:#ffffff; --ebox:#dfe6ee; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bb:#2b302d; --hole:#5c6560; --chan:#232725; --pcb:#21364c; --pcbk:#16273a; --dome:#dfe2df; --cube:#3d78d8; --oncube:#ffffff; --term:#2a8a57; --hdr:#0c0e0d; --knob:#e7a33b; --wago:#3a3d3b; --wagol:#ec8a12; --strip:#3b3a33; --chip:#f2c94c; --floor:#2b2923; --wall:#857d6c; --court:#2e6a4a; --cline:#e9efe9; --ebox:#1f2b38; } }
+:root[data-theme="dark"] { --bb:#2b302d; --hole:#5c6560; --chan:#232725; --pcb:#21364c; --pcbk:#16273a; --dome:#dfe2df; --cube:#3d78d8; --oncube:#ffffff; --term:#2a8a57; --hdr:#0c0e0d; --knob:#e7a33b; --wago:#3a3d3b; --wagol:#ec8a12; --strip:#3b3a33; --chip:#f2c94c; --floor:#2b2923; --wall:#857d6c; --court:#2e6a4a; --cline:#e9efe9; --ebox:#1f2b38; }
+.bb { fill: var(--bb); stroke: var(--line); stroke-width: 1.5; }
+.hole { fill: var(--hole); } .chan { fill: var(--chan); }
+.pcb { fill: var(--pcb); stroke: currentColor; stroke-width: 1.2; }
+.pcbk { fill: var(--pcbk); stroke: currentColor; stroke-width: 1; }
+.dome { fill: var(--dome); stroke: currentColor; stroke-width: 1.2; }
+.cube { fill: var(--cube); } .oncube { fill: var(--oncube); font: 600 12px var(--f-mono); }
+.term { fill: var(--term); stroke: currentColor; stroke-width: 1; }
+.hdr { fill: var(--hdr); } .knob { fill: var(--knob); }
+.wago { fill: var(--wago); stroke: currentColor; stroke-width: 1; } .wagol { fill: var(--wagol); }
+.strip { fill: var(--strip); stroke: currentColor; stroke-width: 1; } .chipy { fill: var(--chip); }
+.halo { fill: none; stroke: var(--sheet); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.tp { fill: currentColor; font: 9px var(--f-mono); } .tpm { fill: var(--muted); font: 9px var(--f-mono); }
+.floor { fill: var(--floor); stroke: var(--wall); stroke-width: 8; } .wallf { fill: var(--wall); }
+.court { fill: var(--court); } .cl { fill: none; stroke: var(--cline); stroke-width: 1.5; }
+.netl { stroke: var(--cline); stroke-width: 3; stroke-dasharray: 4 3; }
+.ledrun { fill: none; stroke: var(--chip); stroke-width: 6; stroke-dasharray: 12 5; }
+.glow { fill: var(--chip); opacity: .16; }
+.cone { fill: var(--s-pir); fill-opacity: .12; stroke: var(--s-pir); stroke-opacity: .6; stroke-dasharray: 5 4; }
+.cab { fill: none; stroke-width: 2.6; stroke-dasharray: 1 5; stroke-linecap: round; }
+.ebox { fill: var(--ebox); stroke: currentColor; stroke-width: 1.5; }
+figure svg.wide { min-width: 1000px; }
+</style>
+<section>
+  <h2>Fig 2 · Full breadboard build</h2>
+  <p>This is what the build physically looks like on the bench: the Maker UNO, a half-size breadboard, and every module, drawn with the UNO's real header layout. The breadboard is used as the 5V power strip. Sensor signal wires go straight from each module to a UNO header pin. The 12V wires never touch the breadboard. They run through screw terminals and two WAGO connectors.</p>
+  <figure>
+    <div class="scroll">
+    <svg class="wide" viewBox="0 0 1330 760" role="img" aria-label="Breadboard view: Maker UNO on the left, half-size breadboard in the middle, ESP-01, PIR, DHT22 and relay module above it, ACS712, DC jack, WAGO connectors, fan and LED strip on the right, with every jumper wire drawn to its pin.">
+      <defs>
+        <pattern id="bb-holes" x="513" y="339" width="14" height="14" patternUnits="userSpaceOnUse"><rect x="5" y="5" width="4" height="4" class="hole"/></pattern>
+        <path id="bb-w1" d="M263,611 C263,655 520,655 520,598"/>
+        <path id="bb-w2" d="M277,611 C277,642 534,636 534,584"/>
+        <path id="bb-w3" d="M926,598 C990,598 990,346 926,346"/>
+        <path id="bb-w4" d="M912,584 C970,584 970,360 912,360"/>
+        <path id="bb-w5" d="M488,250 C488,300 520,300 520,346"/>
+        <path id="bb-w6" d="M510,250 C510,305 534,305 534,360"/>
+        <path id="bb-w7" d="M532,250 C532,300 398,296 398,344"/>
+        <path id="bb-w8" d="M554,250 C554,312 384,300 384,344"/>
+        <path id="bb-w9" d="M670,250 C670,300 674,300 674,346"/>
+        <path id="bb-w10" d="M690,250 C690,292 370,288 370,344"/>
+        <path id="bb-w11" d="M710,250 C710,305 716,305 716,360"/>
+        <path id="bb-w12" d="M810,250 C810,300 814,300 814,346"/>
+        <path id="bb-w13" d="M830,250 C830,284 355,280 355,344"/>
+        <path id="bb-w14" d="M850,250 C850,305 856,305 856,360"/>
+        <path id="bb-w15" d="M975,250 C975,312 884,296 884,346"/>
+        <path id="bb-w16" d="M995,250 C995,306 898,306 898,360"/>
+        <path id="bb-w17" d="M1015,250 C1015,278 341,272 341,344"/>
+        <path id="bb-w18" d="M1035,250 C1035,268 327,262 327,344"/>
+        <path id="bb-w19" d="M980,450 C935,450 884,530 884,598"/>
+        <path id="bb-w20" d="M980,490 C940,490 870,540 870,584"/>
+        <path id="bb-w21" d="M980,470 C930,470 965,690 900,690 H350 C338,690 333,670 333,611"/>
+        <path id="bb-p22" d="M1100,640 V584"/>
+        <path id="bb-p23" d="M1075,560 V540 H1120 V490 H1110"/>
+        <path id="bb-p24" d="M1092,560 V548 H1140 V188 H1135 a7,7 0 0 0 -14,0 H1110"/>
+        <path id="bb-p25" d="M1110,450 H1128 V118 H1110"/>
+        <path id="bb-p26" d="M1110,100 H1200 V48 H1270 V60"/>
+        <path id="bb-p27" d="M1110,170 H1121 a7,7 0 0 1 14,0 H1160 V380"/>
+        <path id="bb-p28" d="M1286,60 V40 H1310 V545 H1216 V560"/>
+        <path id="bb-p29" d="M1200,470 V560"/>
+        <path id="bb-p30" d="M1160,640 V612 H1190 V584"/>
+      </defs>
+
+      <!-- Breadboard -->
+      <rect class="bb" x="495" y="326" width="450" height="290" rx="6"/>
+      <rect class="chan" x="500" y="455" width="440" height="20"/>
+      <rect x="513" y="339" width="420" height="28" fill="url(#bb-holes)"/>
+      <rect x="513" y="381" width="420" height="70" fill="url(#bb-holes)"/>
+      <rect x="513" y="479" width="420" height="70" fill="url(#bb-holes)"/>
+      <rect x="513" y="577" width="420" height="28" fill="url(#bb-holes)"/>
+      <g class="w"><line class="w5" x1="515" y1="338" x2="931" y2="338" style="stroke-width:1.5"/><line class="wg" x1="515" y1="368" x2="931" y2="368" style="stroke-width:1.5"/>
+      <line class="wg" x1="515" y1="576" x2="931" y2="576" style="stroke-width:1.5"/><line class="w5" x1="515" y1="606" x2="931" y2="606" style="stroke-width:1.5"/></g>
+      <g class="tm"><text x="503" y="350" text-anchor="middle">+</text><text x="503" y="364" text-anchor="middle">−</text><text x="503" y="588" text-anchor="middle">−</text><text x="503" y="602" text-anchor="middle">+</text></g>
+      <g class="tpm" text-anchor="middle"><text x="505" y="391">a</text><text x="505" y="447">e</text><text x="505" y="489">f</text><text x="505" y="545">j</text>
+        <text x="520" y="379">1</text><text x="646" y="379">10</text><text x="786" y="379">20</text><text x="926" y="379">30</text></g>
+      <text class="ts" x="720" y="469" text-anchor="middle">half-size breadboard (400 points) · used as the 5V power strip</text>
+
+      <!-- Maker UNO -->
+      <rect class="board" x="60" y="330" width="380" height="294" rx="12"/>
+      <rect class="hdr" x="171" y="337" width="141" height="14"/><rect class="hdr" x="320" y="337" width="113" height="14"/>
+      <rect class="hdr" x="199" y="604" width="113" height="14"/><rect class="hdr" x="326" y="604" width="84" height="14"/>
+      <g class="hole">
+        <rect x="175" y="341" width="6" height="6"/><rect x="189" y="341" width="6" height="6"/><rect x="203" y="341" width="6" height="6"/><rect x="217" y="341" width="6" height="6"/><rect x="231" y="341" width="6" height="6"/><rect x="245" y="341" width="6" height="6"/><rect x="259" y="341" width="6" height="6"/><rect x="273" y="341" width="6" height="6"/><rect x="288" y="341" width="6" height="6"/><rect x="302" y="341" width="6" height="6"/>
+        <rect x="324" y="341" width="6" height="6"/><rect x="338" y="341" width="6" height="6"/><rect x="352" y="341" width="6" height="6"/><rect x="367" y="341" width="6" height="6"/><rect x="381" y="341" width="6" height="6"/><rect x="395" y="341" width="6" height="6"/><rect x="409" y="341" width="6" height="6"/><rect x="423" y="341" width="6" height="6"/>
+        <rect x="203" y="608" width="6" height="6"/><rect x="217" y="608" width="6" height="6"/><rect x="231" y="608" width="6" height="6"/><rect x="246" y="608" width="6" height="6"/><rect x="260" y="608" width="6" height="6"/><rect x="274" y="608" width="6" height="6"/><rect x="288" y="608" width="6" height="6"/><rect x="302" y="608" width="6" height="6"/>
+        <rect x="330" y="608" width="6" height="6"/><rect x="344" y="608" width="6" height="6"/><rect x="358" y="608" width="6" height="6"/><rect x="372" y="608" width="6" height="6"/><rect x="386" y="608" width="6" height="6"/><rect x="400" y="608" width="6" height="6"/>
+      </g>
+      <g class="tp">
+        <text transform="translate(305,355) rotate(90)" dy="0.35em">D8</text><text transform="translate(327,355) rotate(90)" dy="0.35em">D7</text><text transform="translate(341,355) rotate(90)" dy="0.35em">D6</text><text transform="translate(355,355) rotate(90)" dy="0.35em">D5</text><text transform="translate(370,355) rotate(90)" dy="0.35em">D4</text><text transform="translate(384,355) rotate(90)" dy="0.35em">D3</text><text transform="translate(398,355) rotate(90)" dy="0.35em">D2</text>
+        <text transform="translate(263,600) rotate(-90)" dy="0.35em">5V</text><text transform="translate(277,600) rotate(-90)" dy="0.35em">GND</text><text transform="translate(333,600) rotate(-90)" dy="0.35em">A0</text>
+      </g>
+      <g class="tpm"><text transform="translate(412,355) rotate(90)" dy="0.35em">D1</text><text transform="translate(426,355) rotate(90)" dy="0.35em">D0</text><text transform="translate(220,355) rotate(90)" dy="0.35em">GND</text><text transform="translate(249,600) rotate(-90)" dy="0.35em">3V3</text></g>
+      <text class="ts" x="430" y="392" text-anchor="end">D0/D1 free (USB)</text>
+      <rect class="hdr" x="48" y="372" width="26" height="30" rx="3"/><text class="ts" x="82" y="391">micro-USB → 2A charger</text>
+      <text class="tb" x="80" y="440">MAKER UNO</text>
+      <circle class="hdr" cx="110" cy="482" r="16"/><circle class="hole" cx="110" cy="482" r="4"/>
+      <text class="ts" x="134" y="479">Buzzer (D8)</text><text class="ts" x="134" y="494">slide switch ON</text>
+      <rect class="pcb" x="97" y="545" width="26" height="26" rx="3"/><circle class="hdr" cx="110" cy="558" r="8"/>
+      <text class="ts" x="132" y="556">Button on D2:</text><text class="ts" x="132" y="570">don't press it</text>
+      <rect class="hdr" x="215" y="505" width="175" height="30" rx="3"/><text class="oncube" x="302" y="524" text-anchor="middle">ATmega328P</text>
+
+      <!-- ESP-01 on adapter -->
+      <text class="tb" x="530" y="88" text-anchor="middle">ESP-01 on 5V adapter</text>
+      <rect class="pcb" x="470" y="160" width="120" height="82" rx="4"/>
+      <rect class="pcbk" x="482" y="100" width="96" height="70" rx="3"/>
+      <path d="M490,108 h20 v8 h-14 v8 h14 v8 h-14" fill="none" stroke="var(--chip)" stroke-width="2"/>
+      <rect class="hdr" x="530" y="128" width="28" height="22"/>
+      <text class="ts" x="530" y="212" text-anchor="middle">3.3V regulator + level shift</text>
+      <g class="hdr"><rect x="483" y="244" width="10" height="12"/><rect x="505" y="244" width="10" height="12"/><rect x="527" y="244" width="10" height="12"/><rect x="549" y="244" width="10" height="12"/></g>
+      <g class="tp" text-anchor="middle"><text x="488" y="238">VCC</text><text x="510" y="238">GND</text><text x="532" y="238">TX</text><text x="554" y="238">RX</text></g>
+
+      <!-- PIR -->
+      <text class="tb" x="690" y="84" text-anchor="middle">PIR HC-SR501</text>
+      <rect class="pcb" x="625" y="150" width="130" height="92" rx="4"/>
+      <circle class="dome" cx="690" cy="140" r="46"/>
+      <circle class="knob" cx="645" cy="212" r="7"/><circle class="knob" cx="735" cy="212" r="7"/>
+      <text class="tp" x="645" y="232" text-anchor="middle">time</text><text class="tp" x="735" y="232" text-anchor="middle">sens</text>
+      <g class="hdr"><rect x="665" y="244" width="10" height="12"/><rect x="685" y="244" width="10" height="12"/><rect x="705" y="244" width="10" height="12"/></g>
+      <g class="tp" text-anchor="middle"><text x="670" y="238">VCC</text><text x="690" y="238">OUT</text><text x="710" y="238">GND</text></g>
+
+      <!-- DHT22 -->
+      <text class="tb" x="830" y="88" text-anchor="middle">DHT22</text>
+      <rect class="pcb" x="790" y="176" width="80" height="66" rx="4"/>
+      <rect class="dome" x="800" y="100" width="60" height="84" rx="3"/>
+      <g class="hole"><rect x="808" y="112" width="44" height="5"/><rect x="808" y="124" width="44" height="5"/><rect x="808" y="136" width="44" height="5"/><rect x="808" y="148" width="44" height="5"/><rect x="808" y="160" width="44" height="5"/></g>
+      <g class="hdr"><rect x="805" y="244" width="10" height="12"/><rect x="825" y="244" width="10" height="12"/><rect x="845" y="244" width="10" height="12"/></g>
+      <g class="tp" text-anchor="middle"><text x="810" y="238">+</text><text x="830" y="238">OUT</text><text x="850" y="238">−</text></g>
+
+      <!-- Relay module -->
+      <text class="tb" x="1035" y="62" text-anchor="middle">2-ch relay (SRD-05VDC)</text>
+      <rect class="pcb" x="960" y="70" width="150" height="172" rx="4"/>
+      <rect class="cube" x="975" y="85" width="60" height="50" rx="3"/><text class="oncube" x="1005" y="115" text-anchor="middle">K1</text>
+      <rect class="cube" x="975" y="150" width="60" height="50" rx="3"/><text class="oncube" x="1005" y="180" text-anchor="middle">K2</text>
+      <rect class="term" x="1080" y="90" width="30" height="56" rx="2"/><rect class="term" x="1080" y="160" width="30" height="56" rx="2"/>
+      <g class="hole"><circle cx="1095" cy="100" r="5"/><circle cx="1095" cy="118" r="5"/><circle cx="1095" cy="136" r="5"/><circle cx="1095" cy="170" r="5"/><circle cx="1095" cy="188" r="5"/><circle cx="1095" cy="206" r="5"/></g>
+      <g class="tp" text-anchor="end"><text x="1075" y="103">NO</text><text x="1075" y="121">COM</text><text x="1075" y="139">NC</text><text x="1075" y="173">NO</text><text x="1075" y="191">COM</text><text x="1075" y="209">NC</text></g>
+      <rect class="term" x="965" y="242" width="80" height="16" rx="2"/>
+      <g class="hole"><circle cx="975" cy="250" r="4.5"/><circle cx="995" cy="250" r="4.5"/><circle cx="1015" cy="250" r="4.5"/><circle cx="1035" cy="250" r="4.5"/></g>
+      <g class="tp" text-anchor="middle"><text x="975" y="236">DC+</text><text x="995" y="236">DC−</text><text x="1015" y="236">IN1</text><text x="1035" y="236">IN2</text></g>
+      <rect class="hdr" x="1050" y="222" width="12" height="7"/><rect class="hdr" x="1050" y="232" width="12" height="7"/>
+      <text class="tp" x="1066" y="229">S1 L</text><text class="tp" x="1066" y="239">S2 L</text>
+
+      <!-- ACS712 -->
+      <text class="tb" x="1045" y="422" text-anchor="middle">ACS712 5A</text>
+      <rect class="pcb" x="980" y="430" width="130" height="80" rx="4"/>
+      <rect class="hdr" x="1015" y="462" width="30" height="16" rx="2"/>
+      <rect class="term" x="1084" y="436" width="26" height="68" rx="2"/>
+      <g class="hole"><circle cx="1097" cy="450" r="5"/><circle cx="1097" cy="490" r="5"/></g>
+      <g class="hdr"><rect x="974" y="445" width="12" height="10"/><rect x="974" y="465" width="12" height="10"/><rect x="974" y="485" width="12" height="10"/></g>
+      <g class="tp"><text x="992" y="453">VCC</text><text x="992" y="473">OUT</text><text x="992" y="493">GND</text></g>
+      <g class="tp" text-anchor="end"><text x="1080" y="453">IP−</text><text x="1080" y="493">IP+</text></g>
+
+      <!-- WAGO, jack, fan, LED strip -->
+      <rect class="wago" x="1060" y="560" width="44" height="24" rx="3"/><g class="wagol"><rect x="1064" y="564" width="9" height="8"/><rect x="1078" y="564" width="9" height="8"/><rect x="1092" y="564" width="9" height="8"/></g>
+      <text class="ts" x="1054" y="577" text-anchor="end">WAGO 12V+</text>
+      <rect class="wago" x="1180" y="560" width="44" height="24" rx="3"/><g class="wagol"><rect x="1184" y="564" width="9" height="8"/><rect x="1198" y="564" width="9" height="8"/><rect x="1212" y="564" width="9" height="8"/></g>
+      <text class="ts" x="1230" y="577">WAGO 12V−</text>
+      <rect class="pcb" x="1080" y="640" width="100" height="60" rx="6"/>
+      <rect class="term" x="1092" y="634" width="16" height="14"/><rect class="term" x="1152" y="634" width="16" height="14"/>
+      <text class="tm" x="1100" y="664" text-anchor="middle">+</text><text class="tm" x="1160" y="664" text-anchor="middle">−</text>
+      <text class="t" x="1130" y="688" text-anchor="middle">DC jack</text>
+      <path d="M1130,700 C1130,735 1170,735 1210,735" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      <text class="ts" x="1218" y="739">to 12V 2A adapter</text>
+
+      <text class="tb" x="1200" y="372" text-anchor="middle">12V fan</text>
+      <rect class="pcb" x="1150" y="380" width="100" height="90" rx="8"/>
+      <circle cx="1200" cy="425" r="36" class="dome"/>
+      <g class="hdr"><ellipse cx="1200" cy="406" rx="7" ry="15" transform="rotate(25 1200 425)"/><ellipse cx="1200" cy="406" rx="7" ry="15" transform="rotate(115 1200 425)"/><ellipse cx="1200" cy="406" rx="7" ry="15" transform="rotate(205 1200 425)"/><ellipse cx="1200" cy="406" rx="7" ry="15" transform="rotate(295 1200 425)"/></g>
+      <circle class="knob" cx="1200" cy="425" r="6"/>
+
+      <rect class="strip" x="1262" y="60" width="32" height="280" rx="2"/>
+      <g class="chipy"><rect x="1270" y="90" width="16" height="10"/><rect x="1270" y="125" width="16" height="10"/><rect x="1270" y="160" width="16" height="10"/><rect x="1270" y="195" width="16" height="10"/><rect x="1270" y="230" width="16" height="10"/><rect x="1270" y="265" width="16" height="10"/><rect x="1270" y="300" width="16" height="10"/></g>
+      <g class="tp" text-anchor="middle"><text x="1270" y="78">+</text><text x="1286" y="78">−</text></g>
+      <text class="t" transform="translate(1256,340) rotate(-90)">12V LED strip · court light</text>
+
+      <!-- 5V-side jumpers: halo first, wire on top -->
+      <use href="#bb-w1" class="halo"/><use href="#bb-w1" class="w w5"/>
+      <use href="#bb-w2" class="halo"/><use href="#bb-w2" class="w wg"/>
+      <use href="#bb-w3" class="halo"/><use href="#bb-w3" class="w w5"/>
+      <use href="#bb-w4" class="halo"/><use href="#bb-w4" class="w wg"/>
+      <use href="#bb-w21" class="halo"/><use href="#bb-w21" class="w wa"/>
+      <use href="#bb-w19" class="halo"/><use href="#bb-w19" class="w w5"/>
+      <use href="#bb-w20" class="halo"/><use href="#bb-w20" class="w wg"/>
+      <use href="#bb-w18" class="halo"/><use href="#bb-w18" class="w wr"/>
+      <use href="#bb-w17" class="halo"/><use href="#bb-w17" class="w wr"/>
+      <use href="#bb-w15" class="halo"/><use href="#bb-w15" class="w w5"/>
+      <use href="#bb-w16" class="halo"/><use href="#bb-w16" class="w wg"/>
+      <use href="#bb-w13" class="halo"/><use href="#bb-w13" class="w wd"/>
+      <use href="#bb-w12" class="halo"/><use href="#bb-w12" class="w w5"/>
+      <use href="#bb-w14" class="halo"/><use href="#bb-w14" class="w wg"/>
+      <use href="#bb-w10" class="halo"/><use href="#bb-w10" class="w wp"/>
+      <use href="#bb-w9" class="halo"/><use href="#bb-w9" class="w w5"/>
+      <use href="#bb-w11" class="halo"/><use href="#bb-w11" class="w wg"/>
+      <use href="#bb-w8" class="halo"/><use href="#bb-w8" class="w we"/>
+      <use href="#bb-w7" class="halo"/><use href="#bb-w7" class="w we"/>
+      <use href="#bb-w5" class="halo"/><use href="#bb-w5" class="w w5"/>
+      <use href="#bb-w6" class="halo"/><use href="#bb-w6" class="w wg"/>
+
+      <!-- 12V wires (screw terminals / WAGO only) -->
+      <use href="#bb-p22" class="w w12"/><use href="#bb-p23" class="w w12"/>
+      <use href="#bb-p25" class="w w12"/>
+      <use href="#bb-p24" class="halo"/><use href="#bb-p24" class="w w12"/>
+      <use href="#bb-p27" class="halo"/><use href="#bb-p27" class="w wsw"/>
+      <use href="#bb-p26" class="w wsw"/>
+      <use href="#bb-p28" class="w wg"/><use href="#bb-p29" class="w wg"/><use href="#bb-p30" class="w wg"/>
+    </svg>
+    </div>
+    <figcaption>Wire colours follow the legend at the top of the page. Where two wires cross, the one drawn on top just passes over the other. They aren't connected. The jumper from bottom <b>+</b> (column 30) to top <b>+</b> and the one from bottom <b>−</b> (column 29) to top <b>−</b> make both rail pairs live, so every module has a short path to 5V and GND. The relay board's control side is a screw terminal, <b>DC+ · DC− · IN1 · IN2</b>. Push the male end of a jumper into each screw and tighten it. Put both trigger jumpers, <b>S1</b> and <b>S2</b>, on <b>L</b> (low trigger) to match the test code. If the blue relay boxes say <b>SRD-12VDC</b>, DC+ goes to 12V+ instead and DC− still goes to UNO GND. Module pin order and the relay's terminal order vary between sellers, so always go by the labels printed on your boards.</figcaption>
+  </figure>
+
+  <div class="tbl"><h3>Wire list (tick each one off as you plug it in)</h3>
+  <table><thead><tr><th>#</th><th>From</th><th>To</th><th>Wire</th></tr></thead><tbody>
+    <tr><td>1</td><td>UNO 5V</td><td>bottom + rail</td><td>red, M-M</td></tr>
+    <tr><td>2</td><td>UNO GND</td><td>bottom − rail</td><td>black, M-M</td></tr>
+    <tr><td>3</td><td>bottom + rail, col 30</td><td>top + rail</td><td>red, M-M</td></tr>
+    <tr><td>4</td><td>bottom − rail, col 29</td><td>top − rail</td><td>black, M-M</td></tr>
+    <tr><td>5–8</td><td>ESP adapter VCC · GND · TX · RX</td><td>top + · top − · <b>D2</b> · <b>D3</b></td><td>F-M</td></tr>
+    <tr><td>9–11</td><td>PIR VCC · OUT · GND</td><td>top + · <b>D4</b> · top −</td><td>F-M</td></tr>
+    <tr><td>12–14</td><td>DHT22 + · OUT · −</td><td>top + · <b>D5</b> · top −</td><td>F-M</td></tr>
+    <tr><td>15–18</td><td>Relay DC+ · DC− · IN1 · IN2 (screws)</td><td>top + · top − · <b>D6</b> · <b>D7</b></td><td>M-M</td></tr>
+    <tr><td>19–21</td><td>ACS712 VCC · GND · OUT</td><td>bottom + · bottom − · <b>A0</b></td><td>F-M</td></tr>
+    <tr><td>22</td><td>DC jack +</td><td>WAGO 12V+</td><td>0.5 mm² stranded</td></tr>
+    <tr><td>23</td><td>WAGO 12V+</td><td>ACS712 IP+</td><td>0.5 mm² stranded</td></tr>
+    <tr><td>24</td><td>WAGO 12V+</td><td>Relay K2 COM</td><td>0.5 mm² stranded</td></tr>
+    <tr><td>25</td><td>ACS712 IP−</td><td>Relay K1 COM</td><td>0.5 mm² stranded</td></tr>
+    <tr><td>26</td><td>Relay K1 NO</td><td>LED strip +</td><td>0.5 mm² stranded</td></tr>
+    <tr><td>27</td><td>Relay K2 NO</td><td>Fan red wire</td><td>0.5 mm² stranded</td></tr>
+    <tr><td>28–30</td><td>LED strip − · fan black · DC jack −</td><td>WAGO 12V−</td><td>0.5 mm² stranded</td></tr>
+  </tbody></table></div>
+  <p>That's 8 male-to-male jumpers (the kit has 40) and 13 female-to-male jumpers. 10 cm jumpers are fine on the bench and inside the electronics box. The PIR and DHT22 end up on the walls of the model hall (Fig 6), so use 30–40 cm female-to-male jumpers for those 6 wires.</p>
+</section>
+
+<!-- FIG 2 -->
+<section>
+  <h2>Fig 3 · 5V logic side (schematic)</h2>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 700" role="img" aria-label="Logic wiring: UNO 5V and GND feed two breadboard rails; each module's VCC and GND tap the rails; signals go ESP TX to D2, ESP RX to D3, PIR OUT to D4, DHT22 DATA to D5, relay IN1 to D6, IN2 to D7, ACS712 OUT to A0; buzzer is onboard on D8.">
+      <!-- UNO board -->
+      <rect class="board" x="40" y="60" width="210" height="610" rx="10"/>
+      <text class="tb" x="140" y="90" text-anchor="middle">MAKER UNO</text>
+      <text class="ts" x="140" y="108" text-anchor="middle">USB → phone charger / laptop</text>
+      <text class="ts" x="60" y="186">D0 / D1: leave free</text>
+      <text class="ts" x="60" y="201">(USB upload, Serial Monitor)</text>
+      <circle cx="110" cy="450" r="22" class="pinsq"/><circle cx="110" cy="450" r="6" class="acc"/>
+      <text class="t" x="140" y="446">Onboard</text><text class="t" x="140" y="462">buzzer D8</text>
+      <text class="ts" x="60" y="492">Buzzer switch → ON</text>
+      <text class="ts" x="60" y="507">no wiring needed</text>
+      <!-- UNO pins -->
+      <g class="pinsq">
+        <rect x="244" y="124" width="12" height="12"/><rect x="244" y="144" width="12" height="12"/>
+        <rect x="244" y="204" width="12" height="12"/><rect x="244" y="234" width="12" height="12"/>
+        <rect x="244" y="319" width="12" height="12"/><rect x="244" y="409" width="12" height="12"/>
+        <rect x="244" y="494" width="12" height="12"/><rect x="244" y="524" width="12" height="12"/>
+        <rect x="244" y="609" width="12" height="12"/>
+      </g>
+      <g class="tm" text-anchor="end">
+        <text x="236" y="134">5V</text><text x="236" y="154">GND</text>
+        <text x="236" y="214">D2</text><text x="236" y="244">D3</text>
+        <text x="236" y="329">D4</text><text x="236" y="419">D5</text>
+        <text x="236" y="504">D6</text><text x="236" y="534">D7</text>
+        <text x="236" y="619">A0</text>
+      </g>
+
+      <!-- Rails -->
+      <line class="railg" x1="900" y1="150" x2="900" y2="660"/>
+      <line class="rail5" x1="940" y1="130" x2="940" y2="660"/>
+      <text class="tm" x="900" y="682" text-anchor="middle">− rail</text>
+      <text class="tm" x="940" y="682" text-anchor="middle">+ rail</text>
+      <text class="ts" x="920" y="696" text-anchor="middle">breadboard</text>
+
+      <!-- UNO power to rails -->
+      <path class="w w5" d="M256,130 H940"/>
+      <path class="w wg" d="M256,150 H900"/>
+      <circle class="dot5" cx="940" cy="130" r="5"/><circle class="dotg" cx="900" cy="150" r="5"/>
+      <text class="ts" x="560" y="123" text-anchor="middle">UNO 5V → + rail (red)</text>
+      <text class="ts" x="560" y="166" text-anchor="middle">UNO GND → − rail (black)</text>
+
+      <!-- Modules -->
+      <rect class="box" x="620" y="180" width="200" height="90" rx="6"/>
+      <text class="tb" x="720" y="222" text-anchor="middle">ESP-01</text><text class="ts" x="720" y="240" text-anchor="middle">on 5V adapter board</text>
+      <rect class="box" x="620" y="290" width="200" height="70" rx="6"/>
+      <text class="tb" x="720" y="322" text-anchor="middle">PIR HC-SR501</text><text class="ts" x="720" y="340" text-anchor="middle">delay knob fully CCW, jumper H</text>
+      <rect class="box" x="620" y="380" width="200" height="70" rx="6"/>
+      <text class="tb" x="720" y="412" text-anchor="middle">DHT22 module</text><text class="ts" x="720" y="430" text-anchor="middle">3-pin, pull-up on board</text>
+      <rect class="box" x="620" y="470" width="200" height="90" rx="6"/>
+      <text class="tb" x="720" y="510" text-anchor="middle">2-ch relay</text><text class="ts" x="720" y="528" text-anchor="middle">S1 and S2 jumpers on L</text>
+      <rect class="box" x="620" y="580" width="200" height="70" rx="6"/>
+      <text class="tb" x="720" y="612" text-anchor="middle">ACS712 5A</text><text class="ts" x="720" y="630" text-anchor="middle">IP+/IP− → Fig 4</text>
+
+      <!-- module pin labels (left signals, right power) -->
+      <g class="tm">
+        <text x="628" y="214">TX</text><text x="628" y="244">RX</text>
+        <text x="628" y="329">OUT</text><text x="628" y="419">DATA</text>
+        <text x="628" y="504">IN1</text><text x="628" y="534">IN2</text>
+        <text x="628" y="619">OUT</text>
+      </g>
+      <g class="tm" text-anchor="end">
+        <text x="812" y="209">VCC</text><text x="812" y="249">GND</text>
+        <text x="812" y="309">VCC</text><text x="812" y="349">GND</text>
+        <text x="812" y="399">VCC</text><text x="812" y="439">GND</text>
+        <text x="812" y="494">DC+</text><text x="812" y="544">DC−</text>
+        <text x="812" y="599">VCC</text><text x="812" y="639">GND</text>
+      </g>
+
+      <!-- Signal wires -->
+      <g class="w">
+        <line class="we" x1="256" y1="210" x2="620" y2="210"/>
+        <line class="we" x1="256" y1="240" x2="620" y2="240"/>
+        <line class="wp" x1="256" y1="325" x2="620" y2="325"/>
+        <line class="wd" x1="256" y1="415" x2="620" y2="415"/>
+        <line class="wr" x1="256" y1="500" x2="620" y2="500"/>
+        <line class="wr" x1="256" y1="530" x2="620" y2="530"/>
+        <line class="wa" x1="256" y1="615" x2="620" y2="615"/>
+      </g>
+      <g class="ts">
+        <text x="300" y="203">ESP TX → D2 (SoftwareSerial RX)</text>
+        <text x="300" y="233">ESP RX ← D3 (SoftwareSerial TX)</text>
+        <text x="300" y="318">PIR OUT → D4 (HIGH = motion)</text>
+        <text x="300" y="408">DHT22 DATA → D5</text>
+        <text x="300" y="493">D6 → IN1 (court light, LOW = ON)</text>
+        <text x="300" y="523">D7 → IN2 (fan, LOW = ON)</text>
+        <text x="300" y="608">ACS712 OUT → A0 (~512 at 0 A)</text>
+      </g>
+
+      <!-- Power taps: GND straight, VCC hops over GND rail -->
+      <g class="w wg">
+        <path d="M820,245 H900"/><path d="M820,345 H900"/><path d="M820,435 H900"/><path d="M820,540 H900"/><path d="M820,635 H900"/>
+      </g>
+      <g class="w w5">
+        <path d="M820,205 H892 a8,8 0 0 1 16,0 H940"/>
+        <path d="M820,305 H892 a8,8 0 0 1 16,0 H940"/>
+        <path d="M820,395 H892 a8,8 0 0 1 16,0 H940"/>
+        <path d="M820,490 H892 a8,8 0 0 1 16,0 H940"/>
+        <path d="M820,595 H892 a8,8 0 0 1 16,0 H940"/>
+      </g>
+      <g class="dotg"><circle cx="900" cy="245" r="4.5"/><circle cx="900" cy="345" r="4.5"/><circle cx="900" cy="435" r="4.5"/><circle cx="900" cy="540" r="4.5"/><circle cx="900" cy="635" r="4.5"/></g>
+      <g class="dot5"><circle cx="940" cy="205" r="4.5"/><circle cx="940" cy="305" r="4.5"/><circle cx="940" cy="395" r="4.5"/><circle cx="940" cy="490" r="4.5"/><circle cx="940" cy="595" r="4.5"/></g>
+    </svg>
+    </div>
+    <figcaption>Every module takes <b>VCC</b> from the + rail and <b>GND</b> from the − rail. Dots mark connections. A red wire that hops over the − rail is <i>not</i> connected to it. The seven signal wires each go to one UNO pin. TX always goes to RX: if the ESP-01 never answers <b>AT</b>, swap D2 and D3.</figcaption>
+  </figure>
+
+  <div class="tables">
+    <div class="tbl"><h3>Maker UNO pin map</h3>
+      <table><thead><tr><th>Pin</th><th>Goes to</th></tr></thead><tbody>
+        <tr><td class="mono">D0, D1</td><td>Free (USB serial)</td></tr>
+        <tr><td class="mono">D2</td><td>ESP-01 TX</td></tr>
+        <tr><td class="mono">D3</td><td>ESP-01 RX</td></tr>
+        <tr><td class="mono">D4</td><td>PIR OUT</td></tr>
+        <tr><td class="mono">D5</td><td>DHT22 DATA</td></tr>
+        <tr><td class="mono">D6</td><td>Relay IN1 (light)</td></tr>
+        <tr><td class="mono">D7</td><td>Relay IN2 (fan)</td></tr>
+        <tr><td class="mono">D8</td><td>Onboard buzzer</td></tr>
+        <tr><td class="mono">A0</td><td>ACS712 OUT</td></tr>
+        <tr><td class="mono">5V / GND</td><td>+ rail / − rail</td></tr>
+      </tbody></table></div>
+    <div class="tbl"><h3>Module pins</h3>
+      <table><thead><tr><th>Module</th><th>Pin → to</th></tr></thead><tbody>
+        <tr><td>ESP-01 adapter</td><td class="mono">VCC→+ · GND→− · TX→D2 · RX→D3</td></tr>
+        <tr><td>PIR</td><td class="mono">VCC→+ · OUT→D4 · GND→−</td></tr>
+        <tr><td>DHT22</td><td class="mono">+→+ · OUT→D5 · −→−</td></tr>
+        <tr><td>Relay</td><td class="mono">DC+→+ · DC−→− · IN1→D6 · IN2→D7 · S1,S2 on L</td></tr>
+        <tr><td>ACS712</td><td class="mono">VCC→+ · OUT→A0 · GND→−</td></tr>
+      </tbody></table></div>
+  </div>
+  <p><b>Bare 4-pin DHT22 (no small board):</b> pin 1 = VCC, pin 2 = DATA → D5 with a <span class="mono">10 kΩ</span> resistor from pin 2 to VCC, pin 3 = not used, pin 4 = GND.</p>
+</section>
+
+<!-- FIG 3 -->
+<section>
+  <h2>Fig 4 · 12V power side (schematic)</h2>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 425" role="img" aria-label="12V wiring: jack plus goes through ACS712 IP+ to IP−, then to relay 1 COM; relay 1 NO feeds the LED strip plus. Jack plus also goes to relay 2 COM; relay 2 NO feeds the fan red wire. LED strip minus and fan black wire return to jack minus.">
+      <!-- Jack -->
+      <rect class="box" x="40" y="140" width="140" height="130" rx="6"/>
+      <text class="tb" x="110" y="166" text-anchor="middle">12V 2A adapter</text>
+      <text class="ts" x="110" y="200" text-anchor="middle">female DC jack</text>
+      <text class="ts" x="110" y="215" text-anchor="middle">with screw terminals</text>
+      <text class="tm" x="168" y="185" text-anchor="end">+</text><text class="tm" x="168" y="245" text-anchor="end">−</text>
+      <circle class="dot12" cx="180" cy="180" r="5"/><circle class="dotg" cx="180" cy="240" r="5"/>
+
+      <!-- ACS712 -->
+      <rect class="box" x="260" y="55" width="140" height="70" rx="6"/>
+      <text class="tb" x="330" y="86" text-anchor="middle">ACS712</text>
+      <text class="ts" x="330" y="103" text-anchor="middle">current in series</text>
+      <text class="tm" x="268" y="118">IP+</text><text class="tm" x="392" y="118" text-anchor="end">IP−</text>
+      <circle class="pinsq" cx="260" cy="90" r="5"/><circle class="pinsq" cx="400" cy="90" r="5"/>
+      <path class="fl dash" d="M300,55 V30 M330,55 V30 M360,55 V30"/>
+      <text class="ts" x="330" y="22" text-anchor="middle">VCC · OUT→A0 · GND (Fig 3)</text>
+
+      <!-- Relay 1 -->
+      <text class="tb" x="560" y="42" text-anchor="middle">Relay 1 · court light</text>
+      <rect class="box" x="480" y="50" width="160" height="100" rx="6"/>
+      <circle class="pinsq" cx="480" cy="100" r="5"/><circle class="pinsq" cx="640" cy="80" r="5"/><circle class="pinsq" cx="640" cy="125" r="5"/>
+      <path class="fl" d="M485,100 H505 L600,82 M605,80 H635"/><circle cx="505" cy="100" r="3" fill="currentColor"/>
+      <path class="fl dash" d="M605,125 H635"/>
+      <text class="tm" x="490" y="122">COM</text><text class="tm" x="630" y="72" text-anchor="end">NO</text><text class="tm" x="630" y="117" text-anchor="end">NC</text>
+      <text class="ts" x="560" y="143" text-anchor="middle">coil ← IN1 / D6</text>
+
+      <!-- Relay 2 -->
+      <text class="tb" x="560" y="232" text-anchor="middle">Relay 2 · fan</text>
+      <rect class="box" x="480" y="240" width="160" height="100" rx="6"/>
+      <circle class="pinsq" cx="480" cy="290" r="5"/><circle class="pinsq" cx="640" cy="270" r="5"/><circle class="pinsq" cx="640" cy="315" r="5"/>
+      <path class="fl" d="M485,290 H505 L600,272 M605,270 H635"/><circle cx="505" cy="290" r="3" fill="currentColor"/>
+      <path class="fl dash" d="M605,315 H635"/>
+      <text class="tm" x="490" y="312">COM</text><text class="tm" x="630" y="262" text-anchor="end">NO</text><text class="tm" x="630" y="307" text-anchor="end">NC</text>
+      <text class="ts" x="560" y="333" text-anchor="middle">coil ← IN2 / D7</text>
+      <text class="ts" x="652" y="129">NC not used</text><text class="ts" x="652" y="319">NC not used</text>
+
+      <!-- Loads -->
+      <rect class="box" x="760" y="50" width="180" height="60" rx="6"/>
+      <text class="tb" x="850" y="77" text-anchor="middle">12V LED strip</text><text class="ts" x="850" y="95" text-anchor="middle">court light (~0.6 A)</text>
+      <text class="tm" x="768" y="72">+</text><text class="tm" x="932" y="72" text-anchor="end">−</text>
+      <rect class="box" x="760" y="240" width="180" height="60" rx="6"/>
+      <text class="tb" x="850" y="267" text-anchor="middle">12V DC fan</text><text class="ts" x="850" y="285" text-anchor="middle">ventilation</text>
+      <text class="tm" x="768" y="262">+ red</text><text class="tm" x="932" y="262" text-anchor="end">− blk</text>
+
+      <!-- Wires -->
+      <g class="w">
+        <path class="w12" d="M180,180 H220 V90 H255"/>
+        <path class="w12" d="M220,180 V290 H475"/>
+        <path class="w12" d="M405,90 H440 V100 H475"/>
+        <path class="wsw" d="M645,80 H760"/>
+        <path class="wsw" d="M645,270 H760"/>
+        <path class="wg" d="M940,80 H970 V390 H210 V240 H180"/>
+        <path class="wg" d="M940,270 H970"/>
+      </g>
+      <circle class="dot12" cx="220" cy="180" r="5"/><circle class="dotg" cx="970" cy="270" r="5"/>
+
+      <g class="ts">
+        <text x="226" y="140">12V+</text>
+        <text x="300" y="284">12V+ → Relay 2 COM (not measured)</text>
+        <text x="412" y="80">IP− → COM</text>
+        <text x="702" y="72" text-anchor="middle">NO → strip +</text>
+        <text x="702" y="262" text-anchor="middle">NO → fan +</text>
+        <text x="590" y="408" text-anchor="middle">12V− return: strip − and fan black wire → jack −</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption>The light circuit runs in this order: <b>jack + → ACS712 IP+ → IP− → relay 1 COM → NO → strip + … strip − → jack −</b>. The fan has its own branch from jack + to relay 2 COM, so the ACS712 measures only the light. Use <b>NO</b> so both loads stay off when the UNO is unplugged. The two wires leaving jack + share one screw terminal or a WAGO.</figcaption>
+  </figure>
+  <p class="warn">Unplug the 12V adapter before changing any 12V wire. Check the strip's printed +/− before powering it.</p>
+</section>
+
+<!-- FIG 4 -->
+<section>
+  <h2>Fig 5 · Optional fix: separate 5V supply</h2>
+  <p>Only add this if the ESP-01 keeps dropping Wi-Fi or the UNO resets when a relay clicks. Peak load is about 505&nbsp;mA, right at the UNO's ~500&nbsp;mA USB limit.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 240" role="img" aria-label="Buck converter variant: 12V jack feeds an LM2596 set to 5V; its 5V output powers the ESP-01 adapter and the relay VCC, and its GND output must join the UNO GND rail.">
+      <rect class="box" x="40" y="60" width="150" height="100" rx="6"/>
+      <text class="tb" x="115" y="86" text-anchor="middle">12V jack</text>
+      <text class="tm" x="178" y="95" text-anchor="end">+</text><text class="tm" x="178" y="135" text-anchor="end">−</text>
+      <rect class="box" x="320" y="60" width="170" height="100" rx="6"/>
+      <text class="tb" x="405" y="104" text-anchor="middle">LM2596 buck</text>
+      <text class="ts" x="405" y="122" text-anchor="middle">trim output to 5.0 V first</text>
+      <text class="tm" x="328" y="95">IN+</text><text class="tm" x="328" y="135">IN−</text>
+      <text class="tm" x="482" y="95" text-anchor="end">OUT+</text><text class="tm" x="482" y="135" text-anchor="end">OUT−</text>
+
+      <rect class="box" x="760" y="30" width="200" height="40" rx="6"/><text class="t" x="860" y="55" text-anchor="middle">ESP-01 adapter VCC</text>
+      <rect class="box" x="760" y="90" width="200" height="40" rx="6"/><text class="t" x="860" y="115" text-anchor="middle">Relay module DC+</text>
+      <rect class="box" x="760" y="170" width="200" height="40" rx="6"/><text class="t" x="860" y="195" text-anchor="middle">UNO GND (− rail)</text>
+
+      <g class="w">
+        <path class="w12" d="M190,90 H320"/>
+        <path class="wg" d="M190,130 H320"/>
+        <path class="w5" d="M490,90 H600 V50 H760"/>
+        <path class="w5" d="M600,90 V110 H760"/>
+        <path class="wg" d="M490,130 H640 V190 H760"/>
+      </g>
+      <circle class="dot5" cx="600" cy="90" r="5"/>
+      <text class="ts" x="255" y="82" text-anchor="middle">12V+</text>
+      <text class="ts" x="255" y="150" text-anchor="middle">12V−</text>
+      <text class="ts" x="680" y="42" text-anchor="middle">5V</text>
+      <text class="ts" x="700" y="182" text-anchor="middle">common ground (required)</text>
+    </svg>
+    </div>
+    <figcaption>Move the ESP-01 adapter <b>VCC</b> wire and the relay <b>DC+</b> wire off the UNO's + rail and onto the buck's 5V output. Their GND and DC− wires stay on the − rail. The buck's <b>OUT−</b> must join UNO GND, or the D2/D3/D6/D7 signals have no reference.</figcaption>
+  </figure>
+</section>
+
+<!-- FIG 6 · PLACEMENT PLAN -->
+<section>
+  <h2>Fig 6 · Hardware placement: top view</h2>
+  <p>This is the foam-board model hall: a 400 × 300 mm base with 200 mm walls and a badminton court printed on the floor at 1:50. The electronics box sits outside the east wall. All four sensor and load cables enter the hall through one hole.</p>
+  <figure>
+    <div class="scroll">
+    <svg class="wide" viewBox="0 0 1000 590" role="img" aria-label="Top view of the model hall: court printed in the middle, LED strip in two runs on the ceiling, PIR on the south wall centre facing the court, fan on the south wall east end, DHT22 on the north wall west end, cables entering through a hole in the east wall from the electronics box outside, laptop on Wi-Fi.">
+      <defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+      <!-- dimensions -->
+      <g class="fl"><line x1="44" y1="26" x2="676" y2="26" marker-start="url(#a6)" marker-end="url(#a6)"/><line x1="20" y1="54" x2="20" y2="526" marker-start="url(#a6)" marker-end="url(#a6)"/></g>
+      <text class="tm" x="360" y="20" text-anchor="middle">400 mm</text>
+      <text class="tm" transform="translate(14,290) rotate(-90)" text-anchor="middle">300 mm</text>
+      <!-- hall -->
+      <rect class="floor" x="44" y="54" width="632" height="472"/>
+      <text class="tz" x="360" y="76" text-anchor="middle">NORTH WALL</text>
+      <text class="tz" x="200" y="516" text-anchor="middle">SOUTH WALL</text>
+      <text class="tz" transform="translate(62,290) rotate(-90)" text-anchor="middle">WEST WALL</text>
+      <text class="tz" transform="translate(664,420) rotate(90)" text-anchor="middle">EAST WALL</text>
+      <!-- court 1:50 -->
+      <rect class="court" x="146" y="183" width="429" height="195"/>
+      <g class="cl">
+        <rect x="146" y="183" width="429" height="195"/>
+        <line x1="146" y1="198" x2="575" y2="198"/><line x1="146" y1="363" x2="575" y2="363"/>
+        <line x1="297" y1="183" x2="297" y2="378"/><line x1="424" y1="183" x2="424" y2="378"/>
+        <line x1="170" y1="183" x2="170" y2="378"/><line x1="551" y1="183" x2="551" y2="378"/>
+        <line x1="146" y1="280.5" x2="297" y2="280.5"/><line x1="424" y1="280.5" x2="575" y2="280.5"/>
+      </g>
+      <line class="netl" x1="360.5" y1="176" x2="360.5" y2="385"/>
+      <text class="ts" x="360" y="398" text-anchor="middle">printed court 1:50 · 13.4 × 6.1 m → 268 × 122 mm · net in the middle</text>
+      <!-- PIR cone -->
+      <polygon class="cone" points="360,504 96,190 624,190"/>
+      <!-- LED runs on ceiling -->
+      <line class="ledrun" x1="170" y1="232" x2="551" y2="232"/><line class="ledrun" x1="170" y1="329" x2="551" y2="329"/>
+      <path class="fl dash" d="M170,232 V329"/>
+      <text class="ts" x="360" y="172" text-anchor="middle">LED strip under the ceiling: 2 runs ≈ 38 cm, joined at the west end</text>
+      <!-- DHT22 -->
+      <rect class="dome" x="128" y="58" width="22" height="14"/>
+      <text class="ts" x="160" y="100">DHT22 · north wall · 100 mm up</text>
+      <!-- PIR -->
+      <rect class="pcb" x="348" y="508" width="24" height="16"/><path class="dome" d="M352,508 A8,8 0 0 1 368,508 Z"/>
+      <text class="t" x="360" y="552" text-anchor="middle">PIR · south wall centre · 160 mm up, tilted 20–30° down</text>
+      <!-- Fan -->
+      <rect class="pcb" x="584" y="504" width="34" height="20"/><circle class="dome" cx="601" cy="514" r="8"/>
+      <line class="fl" x1="601" y1="528" x2="601" y2="556" marker-end="url(#a6)"/>
+      <text class="t" x="610" y="576" text-anchor="middle">Fan · south wall, east end · blows air out</text>
+      <!-- cables through hole -->
+      <circle cx="680" cy="281" r="9" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+      <path class="cab wd" d="M684,272 H672 V66 H152"/>
+      <path class="cab w12" d="M684,278 H590 V232 H551"/>
+      <path class="cab wp" d="M684,284 H660 V496 H360 V506"/>
+      <path class="cab wsw" d="M684,290 H668 V514 H618"/>
+      <text class="ts" x="688" y="318">cable</text><text class="ts" x="688" y="332">hole</text>
+      <!-- electronics box -->
+      <text class="tb" x="860" y="170" text-anchor="middle">Electronics box</text>
+      <rect class="ebox" x="740" y="180" width="240" height="190" rx="6"/>
+      <rect class="pcbk" x="752" y="194" width="62" height="28" rx="2"/><text class="ts" x="783" y="212" text-anchor="middle" style="fill:var(--oncube)">ESP-01</text>
+      <rect class="pcb" x="850" y="192" width="80" height="30" rx="2"/><text class="ts" x="890" y="211" text-anchor="middle">relay</text>
+      <rect class="board" x="752" y="232" width="90" height="68" rx="4"/><text class="ts" x="797" y="270" text-anchor="middle">Maker UNO</text>
+      <rect class="bb" x="850" y="232" width="80" height="68" rx="3"/><text class="ts" x="890" y="270" text-anchor="middle">breadboard</text>
+      <rect class="pcb" x="938" y="232" width="34" height="32" rx="2"/><text class="tp" x="955" y="251" text-anchor="middle">ACS</text>
+      <rect class="pcb" x="938" y="270" width="34" height="30" rx="2"/><text class="tp" x="955" y="288" text-anchor="middle">jack</text>
+      <rect class="wago" x="850" y="312" width="44" height="18" rx="2"/><text class="tp" x="900" y="325">WAGOs</text>
+      <text class="ts" x="752" y="352">USB out → 2A charger</text>
+      <text class="ts" x="752" y="364">12V adapter in → DC jack</text>
+      <!-- laptop -->
+      <rect class="box" x="780" y="450" width="160" height="70" rx="6"/>
+      <text class="tb" x="860" y="482" text-anchor="middle">Laptop · XAMPP</text>
+      <text class="ts" x="860" y="502" text-anchor="middle">same Wi-Fi, fixed IP</text>
+      <line class="fl" x1="800" y1="372" x2="830" y2="448" stroke-dasharray="5 4" marker-start="url(#a6)" marker-end="url(#a6)"/>
+      <text class="tm" x="826" y="412">Wi-Fi</text>
+      <!-- compass -->
+      <line class="fl" x1="960" y1="100" x2="960" y2="56" marker-end="url(#a6)"/><text class="tb" x="960" y="48" text-anchor="middle">N</text>
+    </svg>
+    </div>
+    <figcaption>Dotted lines are the cable runs, taped along the inside of the walls: <b>DHT22</b> (green), <b>LED strip</b> (orange, up the east wall to the ceiling), <b>PIR</b> (pink) and <b>fan</b> (purple). The PIR's detection cone (pink) covers the whole court. The fan sits on the same wall as the PIR, so it's outside the cone and its moving air can't trigger a false motion.</figcaption>
+  </figure>
+</section>
+
+<!-- FIG 7 · SIDE VIEW -->
+<section>
+  <h2>Fig 7 · Hardware placement: side view</h2>
+  <figure>
+    <div class="scroll">
+    <svg class="wide" viewBox="0 0 1000 420" role="img" aria-label="Side view of the hall looking east: LED strip under the removable lid, DHT22 at 100 mm on the north wall, PIR at 160 mm on the south wall tilted down toward the court, fan at 90 mm on the south wall blowing out, a 1:50 player and net for scale.">
+      <defs><marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+      <rect class="wallf" x="60" y="370" width="540" height="8"/>
+      <rect class="wallf" x="72" y="50" width="8" height="320"/><rect class="wallf" x="560" y="50" width="8" height="320"/>
+      <rect class="wallf" x="66" y="42" width="508" height="8" opacity=".6"/>
+      <rect class="court" x="213" y="366" width="195" height="4"/>
+      <!-- LED strip + light -->
+      <polygon class="glow" points="262,55 190,366 334,366"/><polygon class="glow" points="359,55 287,366 431,366"/>
+      <rect class="chipy" x="252" y="50" width="20" height="6"/><rect class="chipy" x="349" y="50" width="20" height="6"/>
+      <!-- net -->
+      <g class="fl"><line x1="213" y1="320" x2="213" y2="370"/><line x1="408" y1="320" x2="408" y2="370"/></g>
+      <rect x="213" y="320" width="195" height="24" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3"/>
+      <!-- player 1:50 -->
+      <g class="fl"><circle cx="260" cy="319" r="5" fill="var(--sheet)"/><line x1="260" y1="324" x2="260" y2="348"/><line x1="260" y1="348" x2="252" y2="370"/><line x1="260" y1="348" x2="268" y2="370"/><line x1="260" y1="332" x2="248" y2="342"/><line x1="260" y1="332" x2="274" y2="316"/><line x1="274" y1="316" x2="280" y2="300"/><ellipse cx="282" cy="296" rx="4" ry="6" fill="none"/></g>
+      <!-- DHT22 -->
+      <rect class="dome" x="80" y="198" width="14" height="24"/>
+      <text class="t" x="64" y="208" text-anchor="end">DHT22</text><text class="ts" x="64" y="224" text-anchor="end">100 mm</text>
+      <!-- PIR + cone -->
+      <polygon class="cone" points="550,114 100,210 440,366"/>
+      <rect class="pcb" x="550" y="104" width="10" height="20"/><path class="dome" d="M550,108 A6,6 0 0 0 550,120 Z"/>
+      <!-- fan -->
+      <rect class="pcb" x="556" y="178" width="16" height="96"/>
+      <line class="fl" x1="578" y1="226" x2="618" y2="226" marker-end="url(#a7)"/>
+      <!-- labels -->
+      <g class="t">
+        <text x="630" y="50">Lid: removable, LED strip stuck underneath</text>
+        <text x="630" y="118">PIR · 160 mm up · tilted 20–30° down</text>
+        <text x="630" y="230">Fan · 90 mm centre · 60–80 mm fan · exhaust</text>
+        <text x="630" y="300">Player for scale · 1.75 m → 35 mm</text>
+        <text x="630" y="370">Floor: printed court + net at 1:50</text>
+      </g>
+      <g class="fl dash"><line x1="580" y1="46" x2="624" y2="46"/><line x1="566" y1="114" x2="624" y2="114"/><line x1="284" y1="296" x2="624" y2="296"/><line x1="410" y1="366" x2="624" y2="366"/></g>
+      <text class="ts" x="80" y="396">north</text><text class="ts" x="560" y="396" text-anchor="end">south</text>
+      <text class="tz" x="320" y="414" text-anchor="middle">LOOKING EAST · 1 mm = 1.6 px · HALL 300 × 200 mm</text>
+    </svg>
+    </div>
+    <figcaption>Heights are measured from the floor. The PIR's cone has to reach the court floor, so a player of model scale is inside it. The DHT22 is low on the opposite wall, about 10 cm from the warm LED strip and out of the fan's direct airflow.</figcaption>
+  </figure>
+  <div class="tables">
+    <div class="tbl"><h3>Where each part goes</h3>
+      <table><thead><tr><th>Part</th><th>Position</th><th>Why</th></tr></thead><tbody>
+        <tr><td>LED strip</td><td>Ceiling, 2 runs over the court</td><td>Lights the court evenly. Cut only at the copper cut marks.</td></tr>
+        <tr><td>PIR</td><td>South wall centre, 160 mm, tilted down</td><td>Sees the whole court and not the fan</td></tr>
+        <tr><td>DHT22</td><td>North wall, west end, 100 mm</td><td>Away from the LED heat and the fan's airflow</td></tr>
+        <tr><td>Fan</td><td>South wall, east end, 60 mm hole cut</td><td>Exhaust, behind the PIR's field of view</td></tr>
+        <tr><td>Electronics box</td><td>Outside the east wall</td><td>Easy access to the USB and 12V jack. Keeps 12V away from the players.</td></tr>
+      </tbody></table></div>
+    <div class="tbl"><h3>Build tips</h3>
+      <ul>
+        <li>Cable lengths: PIR ≈ 45 cm, DHT22 ≈ 55 cm, LED ≈ 40 cm, fan ≈ 30 cm. Join two jumpers where needed.</li>
+        <li>Label every cable at both ends with tape (PIR, DHT, LED, FAN).</li>
+        <li>Make the north wall low or use clear acetate so the camera can see inside for the video.</li>
+        <li>Don't cover the ESP-01 antenna with foil or metal tape.</li>
+        <li>For the heat demo, warm the DHT22 with your hand or a hair dryer on low.</li>
+      </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>Wire and test in this order</h2>
+  <ol>
+    <li>Power rails → upload a blank sketch → UNO power LED on.</li>
+    <li>PIR → print <code class="mono">digitalRead(4)</code> → 1 when you wave (wait 30–60 s warm-up).</li>
+    <li>DHT22 → print temperature/humidity → sensible room values.</li>
+    <li>ACS712 signal pins only → print <code class="mono">analogRead(A0)</code> → about 512.</li>
+    <li>Relay signal side → toggle D6/D7 → clicks and board LEDs. Put S1 and S2 on L first. The code writes HIGH before <code class="mono">pinMode</code> so the relays don't click on at boot.</li>
+    <li>Buzzer → <code class="mono">tone(8, 2000, 200)</code> → beep.</li>
+    <li>With the 12V adapter <b>unplugged</b>, wire Fig 4 (wires 22–30 in Fig 2), check every terminal, then plug it in. Relay 1 → strip lights and A0 changes. Relay 2 → fan spins.</li>
+    <li>ESP-01 → <code class="mono">AT</code> → <code class="mono">OK</code>, then set <code class="mono">AT+UART_DEF=9600,8,1,0,0</code> once.</li>
+  </ol>
+  <ul>
+    <li>Point the PIR at the court and away from the fan. Keep the DHT22 away from the LED strip's heat.</li>
+    <li>Calibrate the ACS712 zero point in <code class="mono">setup()</code> with the light OFF (average 100 readings).</li>
+    <li>Photograph each stage after wiring it. You'll need the photos for the report.</li>
+  </ul>
+</section>
+</div>
