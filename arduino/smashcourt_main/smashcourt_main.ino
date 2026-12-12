@@ -19,7 +19,7 @@
 
 // ---------- pins (same as the tests) ----------
 const uint8_t PIR_PIN = 4, DHT_PIN = 5, RELAY_LIGHT = 6, RELAY_FAN = 7, BUZZER_PIN = 8, ACS_PIN = A0;
-const bool RELAY_ACTIVE_LOW = true;
+const bool RELAY_ACTIVE_LOW = false;
 
 SoftwareSerial esp(2, 3);   // RX=D2, TX=D3
 DHT dht(DHT_PIN, DHT22);
@@ -34,6 +34,8 @@ unsigned long timeoutS = 30;
 bool lightOn = false, fanOn = false, buzzerOn = false, motion = false;
 bool heatActive = false, faultActive = false, offline = false, everMoved = false;
 float temp = NAN, hum = NAN, amps = 0, zeroRaw = 512;
+const unsigned long PIR_CONFIRM_MS = 1000;    // how long the PIR must stay HIGH to count (0 = off)
+unsigned long pirHighSince = 0;
 unsigned long lastMotion = 0, lastTick = 0, lastSync = 0, lastDht = 0, lastUnbooked = 0;
 uint8_t lowCount = 0, fails = 0, events = 0;
 
@@ -177,7 +179,14 @@ void tick() {
     hum = dht.readHumidity();
   }
 
-  motion = digitalRead(PIR_PIN) == HIGH;
+  // PIR must stay HIGH for PIR_CONFIRM_MS (two checks in a row) before it counts as motion.
+  // This ignores short electrical spikes. It cannot ignore a full PIR pulse (about 3 s).
+  if (digitalRead(PIR_PIN) == HIGH) {
+    if (pirHighSince == 0) pirHighSince = now;
+  } else {
+    pirHighSince = 0;
+  }
+  motion = pirHighSince != 0 && now - pirHighSince >= PIR_CONFIRM_MS;
   if (motion) { lastMotion = now; everMoved = true; }
   bool recentMotion = everMoved && now - lastMotion <= timeoutS * 1000UL;
 

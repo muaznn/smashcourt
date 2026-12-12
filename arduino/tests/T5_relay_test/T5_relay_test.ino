@@ -9,7 +9,8 @@
   Wiring: DC+ -> + rail (5V), DC- -> - rail (GND),
           IN1 -> D6 (light), IN2 -> D7 (fan).
           S1 and S2 jumpers BOTH on L (low trigger), to match
-          RELAY_ACTIVE_LOW = true below.
+          RELAY_ACTIVE_LOW = true below. (This build uses false, because
+          the relays tested inverted with the current jumper setting.)
           Nothing on the NO / COM / NC screw terminals yet.
 
   Pass when:
@@ -28,7 +29,7 @@
 
 const uint8_t RELAY_LIGHT = 6;
 const uint8_t RELAY_FAN = 7;
-const bool RELAY_ACTIVE_LOW = true;
+const bool RELAY_ACTIVE_LOW = false;
 
 bool lightOn = false, fanOn = false;
 

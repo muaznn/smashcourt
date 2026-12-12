@@ -1,5 +1,7 @@
 # private
 secrets.h
+config.local.php
+hosting/
 .claude/
 
 # course material and submissions

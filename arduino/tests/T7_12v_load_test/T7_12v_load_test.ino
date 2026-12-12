@@ -24,7 +24,7 @@
 */
 
 const uint8_t RELAY_LIGHT = 6, RELAY_FAN = 7, BUZZER_PIN = 8, ACS_PIN = A0;
-const bool RELAY_ACTIVE_LOW = true;
+const bool RELAY_ACTIVE_LOW = false;
 const float VREF_MV = 5000.0, MV_PER_AMP = 185.0, SUPPLY_V = 12.0;
 const float FAULT_MA = 100.0;   // demo default from the v3 plan
 const int SAMPLES = 200;

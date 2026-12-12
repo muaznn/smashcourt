@@ -22,7 +22,12 @@ require_once __DIR__ . '/../lib/logic.php';
 header('Content-Type: text/plain; charset=utf-8');
 header('Cache-Control: no-store');
 
-const DEVICE_EVENTS = ['LIGHT_ON', 'LIGHT_OFF', 'FAN_ON', 'FAN_OFF', 'HEAT_WARNING', 'LIGHT_FAULT', 'UNBOOKED_PRESENCE'];
+if (SYNC_KEY !== '' && !hash_equals(SYNC_KEY, (string)($_GET['key'] ?? '')) && !is_admin()) {
+    http_response_code(403);
+    exit('ERR,KEY');
+}
+
+const DEVICE_EVENTS =['LIGHT_ON', 'LIGHT_OFF', 'FAN_ON', 'FAN_OFF', 'HEAT_WARNING', 'LIGHT_FAULT', 'UNBOOKED_PRESENCE'];
 
 function param_float(string $k): ?float
 {
